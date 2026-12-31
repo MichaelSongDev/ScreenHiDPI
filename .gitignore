@@ -1,0 +1,14 @@
+.DS_Store
+/build/
+*.app/
+*.dSYM/
+__pycache__/
+*.pyc
+*.icc
+*.icm
+*.heic
+*.HEIC
+*.npy
+*.bin
+*.log
+.env*
