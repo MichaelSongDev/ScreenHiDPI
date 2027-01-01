@@ -1,0 +1,68 @@
+name: Build and release DMG
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - name: Validate release tag
+        if: github.ref_type == 'tag'
+        run: python3 Packaging/release.py "$GITHUB_REF_NAME"
+      - name: Build, test and package both architectures
+        run: |
+          python3 -m venv build/package-env
+          build/package-env/bin/python3 -m pip install --only-binary=:all: -r Packaging/requirements.txt
+          make dmg
+          codesign --verify --strict --all-architectures build/ScreenHiDPI.app
+          lipo build/ScreenHiDPI.app/Contents/MacOS/ScreenHiDPI -verify_arch arm64 x86_64
+          cd build
+          shasum -a 256 -c *.dmg.sha256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ScreenHiDPI-universal
+          path: |
+            build/*.dmg
+            build/*.dmg.sha256
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
+
+  publish:
+    if: github.event_name == 'push' && github.ref_type == 'tag' && github.repository == 'MichaelSongDev/ScreenHiDPI'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: publish-dmg
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: ScreenHiDPI-universal
+          path: dist
+      - name: Publish verified release and sync Homebrew
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash Packaging/publish.sh
