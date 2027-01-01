@@ -1,21 +1,81 @@
 # ScreenHiDPI
 
-**Choose 2× HiDPI modes for external Mac displays from the menu bar.**
-[简体中文使用指南](README.zh-CN.md) · macOS 13+ · Objective-C · Experimental
+在 Mac 菜单栏为外接显示器选择 **2× HiDPI** 分辨率和刷新率。确认一次后，应用会记住每块屏幕的选择，在登录、唤醒或重新连接时尝试恢复。
 
-ScreenHiDPI lists the 2× modes that macOS exposes for each active external display.
-Select a logical size and refresh rate, preview it, then confirm to remember it
-when the display reconnects. Built-in displays and mirrored desktops are excluded.
+**[下载 ScreenHiDPI v0.1.0 通用安装包（DMG）](https://github.com/MichaelSongDev/ScreenHiDPI/releases/download/v0.1.0/ScreenHiDPI-0.1.0-universal.dmg)**　·　[发布记录与校验文件](https://github.com/MichaelSongDev/ScreenHiDPI/releases/latest)　·　[English](README.en.md)
 
-**Does it work on every monitor?** No. The app has no model allowlist, but macOS,
-the GPU, the cable or dock, and the display determine which modes work.
-An optional tool can request additional scaled modes. macOS may ignore them.
-The project does not modify color profiles, EDID, brightness, or monitor firmware.
+适用于 macOS 13 及以上版本。Apple 芯片和 Intel Mac 共用一个安装包。使用菜单栏应用无需编译，也无需安装 Xcode 或 Python。
 
-## Try it
+## 安装与使用
 
-Install Apple's Command Line Tools with `xcode-select --install` if needed.
-Build in a logged-in macOS desktop session.
+1. 打开下载的 `.dmg`，把左侧的 **ScreenHiDPI** 拖到右侧的 **Applications（应用程序）** 文件夹。复制完成后推出磁盘映像。
+2. 从「应用程序」打开 ScreenHiDPI。点击菜单栏里的 **2×**，选择外接屏、分辨率和刷新率。应用常驻菜单栏，没有主窗口。
+3. 切换模式后，在 **15 秒内**点「保留并记住」。超时会尝试恢复原模式。带勾的条目代表当前模式，点击它可以直接记住。
+4. 如需开机自动运行，在菜单中勾选「登录时启动」。若系统要求确认，请在「系统设置」的登录项中允许。
+
+> **首次打开**　这个实验版采用本地临时签名，尚未使用 Developer ID 签名或通过 Apple 公证。如果 macOS 提示无法验证开发者，请先核对下载来源和校验值。确认信任后，可以按 [Apple 官方说明](https://support.apple.com/zh-cn/102445) 在「系统设置 → 隐私与安全性」中选择「仍要打开」。若提示文件已损坏或包含恶意软件，请停止安装。
+
+<details>
+<summary>如何校验下载的 DMG？</summary>
+
+把发布页中的 DMG 和同名 `.sha256` 文件下载到同一目录。若文件位于「下载」文件夹，打开终端并运行
+
+```sh
+cd ~/Downloads
+shasum -a 256 -c ScreenHiDPI-0.1.0-universal.dmg.sha256
+```
+
+结果为 `OK` 表示文件与发布的校验值一致。如不一致，请不要安装。
+
+</details>
+
+## 支持范围
+
+- 应用只列出启用扩展桌面的外接屏，跳过内屏和镜像屏，不调整色彩、亮度、EDID 或显示器固件。
+- 支持按显示器标识和旋转角度分别保存设置。系统仍提供相同尺寸和刷新率时，才会恢复。更换接口或转接器后，可能需要重新选择。请避免让多个工具同时自动管理同一屏幕。
+- 不限显示器品牌。具体可选档位取决于系统、芯片、接口和面板。以 1728 × 972 的 2× 模式为例，系统报告的渲染尺寸为 3456 × 1944，最终输出仍可为 1920 × 1080。缩小采样可能增加 GPU 负担或柔化细节。HiDPI 无法增加物理像素或开启 ProMotion。
+
+## 菜单里没有合适的分辨率
+
+先确认屏幕使用扩展模式。如果系统没有提供所需档位，安装包内附的可选工具可以请求额外分辨率。它需要 **Python 3**，无需编译。macOS 可能忽略新增的档位。
+
+<details>
+<summary>高级操作 · 预览、安装和撤销自定义分辨率</summary>
+
+工具会修改 `/Library/Displays/Contents/Resources/Overrides` 下的型号配置，**影响本机所有用户及所有厂商编号、产品编号相同的显示器**。安装或恢复时需要管理员权限。建议先确保还有一块可用屏幕。
+
+先在菜单里找到显示器名称旁边的编号。以下以编号 **7** 的 1920 × 1080 屏幕为例。请替换为实际编号和适合面板比例的逻辑尺寸。即使屏幕竖放，也按面板未旋转时的方向填写。
+
+```sh
+cd /Applications/ScreenHiDPI.app/Contents/Resources
+python3 override.py plan 7 1728x972 1600x900
+```
+
+如果使用源码，将第一行换成在仓库根目录运行 `cd tools`。预览不会写入文件。核对型号、路径、渲染尺寸并保存输出的恢复命令后，再执行安装。
+
+```sh
+python3 override.py install 7 1728x972 1600x900
+```
+
+用普通账户运行，按提示输入厂商和产品编号确认。脚本仅在操作系统文件时调用 sudo。工具合并已有缩放记录，在 `/Library/Application Support/ScreenHiDPI` 中备份原文件内容。遇到符号链接、非 root 持有的配置或待恢复的备份时会拒绝覆盖。重新连接显示器或重启后，从 **2×** 菜单选择实际可用的模式。
+
+**恢复型号配置**　先停止自动恢复并退出应用。使用安装时输出的恢复命令，即使显示器已断开也可执行。下面的编号为示例，请替换为实际编号。
+
+```sh
+python3 override.py restore aaaa:bbbb
+```
+
+若文件已被其他程序修改，恢复会中止并保留备份。恢复后重新接入或重启。单独删除应用不会撤销型号配置。
+
+</details>
+
+## 停用与卸载
+
+在对应屏幕的菜单中点「停止自动恢复此模式」，取消「登录时启动」并退出。退出会保留当前显示模式，可在「系统设置 → 显示器」中切换回来。若遇到持续黑屏，请先断开外接屏。如果安装过自定义分辨率，请先按上文恢复，再从「应用程序」删除 ScreenHiDPI。
+
+## 从源码构建
+
+仅开发者需要这一步。安装 Apple 命令行开发工具后运行
 
 ```sh
 git clone https://github.com/MichaelSongDev/ScreenHiDPI.git
@@ -24,76 +84,14 @@ make list
 make run
 ```
 
-1. `make list` builds the app and prints the current mode and all eligible 2× modes. It makes no display changes.
-2. In the **2×** menu, choose your external display and a mode. The checkmark shows the current mode. Selecting the current mode remembers it immediately.
-3. For a change, choose **Keep & remember** within 15 seconds. Otherwise the app attempts to restore the previous mode. Start with a refresh rate you know works. If a display remains blank, disconnect it and use System Settings → Displays.
-4. For login startup, quit the app, move `build/ScreenHiDPI.app` to Applications, reopen it there and enable **Launch at login**. macOS may require approval in Login Items. Builds are locally ad-hoc signed. Rebuilding or moving the app may require registering it again.
-
-Preferences are local to each display UUID and rotation. After launch, wake or display changes,
-the app requests the saved geometry and refresh rate only when the exact mode is listed.
-A new port or adapter may give a display a new identity. Do not run two scaling utilities
-that automatically manage the same screen.
-
-To stop, choose **Stop restoring this mode**, turn off **Launch at login**, quit and
-select your preferred resolution in System Settings. Quitting leaves the current mode in place.
-
-## Missing the size you want?
-
-Try the menu first. This **optional, experimental** Python 3 tool edits the model-specific
-Display Override under `/Library/Displays/Contents/Resources/Overrides`.
-The change affects **every unit with the same vendor and product IDs on this Mac**, across users.
-It requires administrator permission for installation and recovery. No SIP changes are required.
-
-Use `make list` to find the current display number. For a 1920 × 1080 panel,
-here is an example with display **7**. Replace it with your number. Enter logical
-sizes in the panel's unrotated orientation, even if the screen is mounted vertically.
-Pick sizes with the panel's aspect ratio. Do not copy example numbers to an unrelated panel.
+`make list` 只读取显示模式。`make test` 运行原生模式检查和模拟文件操作测试。要生成通用 DMG 和 SHA-256 校验文件，请在项目根目录运行
 
 ```sh
-python3 tools/override.py plan 7 1728x972 1600x900
+python3 -m venv build/package-env
+build/package-env/bin/python3 -m pip install -r Packaging/requirements.txt
+make dmg
 ```
 
-Review the display, affected model, proposed sizes and recovery command. Save the
-recovery command before installing. With another usable screen available, run:
+构建产物位于 `build/`。目前已在 Apple 芯片 Mac 和一块竖放的 1080p 外接屏上验证模式枚举与菜单构建。Intel 实机运行、模式切换、登录注册和管理员安装流程仍待完整验证。
 
-```sh
-python3 tools/override.py install 7 1728x972 1600x900
-```
-
-Type the printed vendor:product pair to confirm. Run the script as your own user.
-It uses sudo only for system file operations. It merges existing scale records,
-backs up the original contents in `/Library/Application Support/ScreenHiDPI`,
-and refuses symlinks, foreign-owned override files, and pending backups.
-An existing non-root-owned file can be previewed but cannot be replaced by this tool.
-Reconnect or restart, then run `make list`. Installing records does not select a mode.
-
-### Undo an override
-
-Stop restoring the mode and quit the app first. Use the exact hexadecimal pair printed
-during installation, even if the monitor is disconnected. Example with a fictitious model:
-
-```sh
-python3 tools/override.py restore aaaa:bbbb
-```
-
-Restoration checks the installed contents against the backup record, restores the original
-file contents or removes the newly created override, and keeps the backup on conflict.
-Reconnect or restart afterwards. Uninstalling the app alone leaves the override in place.
-
-## How it works
-
-For a 1728 × 972 desktop, a 2× mode reports a 3456 × 1944 backing surface.
-The final signal can still be 1920 × 1080. Downsampling can soften fine detail and
-increase GPU work. It does not add physical pixels or enable ProMotion.
-
-- [Mode selection](Sources/Modes.h) checks both backing dimensions against the logical dimensions.
-- [The menu bar app](Sources/main.m) uses AppKit, Core Graphics session configuration and SMAppService.
-- [The optional helper](tools/override.py) encodes big-endian scale records. This format is undocumented and may change with macOS.
-
-## Verification
-
-`make test` runs native mode checks and Python tests with simulated file changes.
-`build/ScreenHiDPI.app/Contents/MacOS/ScreenHiDPI --check-menu` constructs the menu without applying modes.
-Read-only enumeration and menu creation were checked on an Apple silicon Mac with a rotated
-1080p external display. Mode changes, startup registration and privileged override installation
-in this general-purpose version still need testing on other hardware.
+[模式筛选](Sources/Modes.h) · [菜单栏应用](Sources/main.m) · [自定义分辨率工具](tools/override.py) · [打包配置](Packaging/dmg.py)

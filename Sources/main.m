@@ -100,7 +100,7 @@ static void listDisplays(void) {
         printf("  Current: %s\n",label(describe(current)).UTF8String);
         CGDisplayModeRelease(current);
         NSDictionary *available = doubleModes(d);
-        if (!available.count) puts("  No 2x modes. See tools/override.py.");
+        if (!available.count) puts("  No 2x modes. See the ScreenHiDPI guide.");
         for (NSString *k in orderedKeys(available))
             printf("  %s\n",label(describe((__bridge CGDisplayModeRef)available[k])).UTF8String);
     }
@@ -210,6 +210,13 @@ static BOOL confirmMode(NSString *title) {
         [SMAppService openSystemSettingsLoginItems];
 }
 
+- (void)openGuide:(NSMenuItem *)item {
+    (void)item;
+    NSString *link = T(@"https://github.com/MichaelSongDev/ScreenHiDPI/blob/main/README.en.md",
+                       @"https://github.com/MichaelSongDev/ScreenHiDPI#readme");
+    [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:link]];
+}
+
 - (void)menuNeedsUpdate:(NSMenu *)menu {
     [menu removeAllItems];
     NSArray *ids = displays();
@@ -231,7 +238,7 @@ static BOOL confirmMode(NSString *title) {
         [sub addItemWithTitle:[T(@"Current  ",@"当前  ") stringByAppendingString:label(now)] action:nil keyEquivalent:@""];
         [sub addItem:NSMenuItem.separatorItem];
         if (!available.count)
-            [sub addItemWithTitle:T(@"No 2× modes · See README", @"未提供 2× 模式 · 请查看 README") action:nil keyEquivalent:@""];
+            [sub addItemWithTitle:T(@"No 2× modes · See the guide", @"未提供 2× 模式 · 请查看使用说明") action:nil keyEquivalent:@""];
         for (NSString *k in orderedKeys(available)) {
             NSString *text = label(describe((__bridge CGDisplayModeRef)available[k]));
             if ([saved isEqual:k]) text = [text stringByAppendingString:T(@"  (saved)",@"  (已记住)")];
@@ -253,6 +260,9 @@ static BOOL confirmMode(NSString *title) {
                                         action:@selector(login:) keyEquivalent:@""];
     login.target = self;
     login.state = SMAppService.mainAppService.status == SMAppServiceStatusEnabled ? NSControlStateValueOn : NSControlStateValueOff;
+    NSMenuItem *guide = [menu addItemWithTitle:T(@"ScreenHiDPI guide on GitHub", @"使用说明与自定义分辨率（GitHub）")
+                                        action:@selector(openGuide:) keyEquivalent:@""];
+    guide.target = self;
     [menu addItemWithTitle:T(@"Quit ScreenHiDPI", @"退出 ScreenHiDPI") action:@selector(terminate:) keyEquivalent:@"q"];
 }
 

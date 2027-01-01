@@ -8,6 +8,7 @@ from pathlib import Path
 import plistlib
 import re
 import stat
+import shlex
 import struct
 import subprocess
 import sys
@@ -41,7 +42,7 @@ def connected_model(target):
     cg = ct.CDLL("/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics")
     ids, n = (ct.c_uint32 * 64)(), ct.c_uint32()
     if cg.CGGetOnlineDisplayList(len(ids), ids, ct.byref(n)) or target not in ids[:n.value]:
-        raise ValueError("Display not found. Run make list again.")
+        raise ValueError("Display not found. Check the display number in the 2× menu.")
     if (cg.CGDisplayIsBuiltin(target) or cg.CGDisplayIsInMirrorSet(target)
             or not cg.CGDisplayIsActive(target)):
         raise ValueError("Select an active external display in extended desktop mode.")
@@ -143,7 +144,7 @@ def install(model, resolutions, preview):
         return
     if read(backup) is not None:
         raise ValueError("Backup exists. Restore it before installing another set.")
-    print(f"Undo: python3 tools/override.py restore {token}")
+    print(f"Undo: python3 {shlex.quote(str(Path(__file__).resolve()))} restore {token}")
     if preview:
         print("Preview only. No changes made.")
         return
@@ -153,7 +154,7 @@ def install(model, resolutions, preview):
                            "installed": digest(after)}, fmt=plistlib.FMT_BINARY)
     write(backup, record, None)
     write(dest, after, before)
-    print("Installed. Reconnect or restart, then check make list.")
+    print("Installed. Reconnect or restart, then check the 2× menu.")
 
 
 def restore(model):

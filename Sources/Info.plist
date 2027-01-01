@@ -3,6 +3,8 @@
 <plist version="1.0"><dict>
   <key>CFBundleIdentifier</key><string>io.github.MichaelSongDev.ScreenHiDPI</string>
   <key>CFBundleName</key><string>ScreenHiDPI</string>
+  <key>CFBundleIconFile</key><string>AppIcon.icns</string>
+  <key>CFBundleLocalizations</key><array><string>zh-Hans</string><string>en</string></array>
   <key>CFBundleExecutable</key><string>ScreenHiDPI</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleVersion</key><string>1</string>
