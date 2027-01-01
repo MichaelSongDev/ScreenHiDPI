@@ -18,24 +18,25 @@ The project does not modify color profiles, EDID, brightness, or monitor firmwar
 
 ### Install with Homebrew
 
-This repository doubles as a [Homebrew tap](Casks/screenhidpi.rb). If you installed manually, quit the app and move the existing copy out of Applications before switching to Homebrew.
+Install in one command. Homebrew automatically adds the [standalone tap](https://github.com/MichaelSongDev/homebrew-tap) and checks the release DMG against its SHA-256 digest. If you installed manually, quit and move the existing copy out of Applications first.
 
 ```sh
-brew tap michaelsongdev/screenhidpi https://github.com/MichaelSongDev/ScreenHiDPI.git
-brew install --cask michaelsongdev/screenhidpi/screenhidpi
+brew install --cask michaelsongdev/tap/screenhidpi
 ```
+
+**Existing tap users** can keep using the old source. To switch, quit the app, run `brew uninstall --cask michaelsongdev/screenhidpi/screenhidpi`, then run the install command above. Omit `--zap` to retain preferences.
 
 Open ScreenHiDPI from Applications. Both methods use the same DMG and macOS first-launch checks. To update, quit the app and run
 
 ```sh
 brew update
-brew upgrade --cask michaelsongdev/screenhidpi/screenhidpi
+brew upgrade --cask michaelsongdev/tap/screenhidpi
 ```
 
 Before uninstalling, undo any custom override as described below, disable launch at login and quit the app.
 
 ```sh
-brew uninstall --cask michaelsongdev/screenhidpi/screenhidpi
+brew uninstall --cask michaelsongdev/tap/screenhidpi
 ```
 
 ### Install from the DMG and get started
@@ -139,6 +140,8 @@ in this general-purpose version still need testing on other hardware.
 [GitHub Actions](https://github.com/MichaelSongDev/ScreenHiDPI/actions/workflows/release.yml) runs [the build workflow](.github/workflows/release.yml) for pushes and pull requests to `main`, manual runs and version tags. Tests and universal packaging run on macOS. Build artifacts expire after three days.
 
 To release, update `CFBundleShortVersionString` and increment `CFBundleVersion` in `Sources/Info.plist`. Merge to `main` and push the matching `vX.Y.Z` tag on that commit. Only tag pushes can publish. The publish job uses the repository token with contents write access to create the release, attach the DMG and checksum, and sync the Homebrew Cask and download links on `main`.
+
+The [standalone tap workflow](https://github.com/MichaelSongDev/homebrew-tap/actions/workflows/sync.yml) checks stable releases every 30 minutes and verifies the DMG, checksum file and GitHub asset digest. Scheduling may be delayed. Maintainers can also trigger a manual sync. No cross-repository write token is required.
 
 If the release exists but synchronization failed, rerun the failed job. It checks the published files without overwriting them. Branch rules blocking direct pushes require a maintainer to merge the sync separately.
 

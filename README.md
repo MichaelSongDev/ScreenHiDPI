@@ -10,12 +10,13 @@
 
 ### 通过 Homebrew 安装
 
-本项目直接提供 [Homebrew Cask](Casks/screenhidpi.rb)。首次安装时按顺序执行以下两条命令。第一条从本仓库添加软件源，第二条下载对应版本的 DMG 并校验 SHA-256。
+使用[独立 Homebrew 软件源](https://github.com/MichaelSongDev/homebrew-tap)一行安装。Homebrew 会自动添加软件源，下载并校验正式版 DMG。
 
 ```sh
-brew tap michaelsongdev/screenhidpi https://github.com/MichaelSongDev/ScreenHiDPI.git
-brew install --cask michaelsongdev/screenhidpi/screenhidpi
+brew install --cask michaelsongdev/tap/screenhidpi
 ```
+
+**旧版软件源用户**　原有安装仍能更新，不必重复安装。如要迁移，先退出应用，执行 `brew uninstall --cask michaelsongdev/screenhidpi/screenhidpi`，再执行上面的一行安装命令。请勿使用 `--zap`，以保留偏好设置。
 
 安装后从「应用程序」打开 ScreenHiDPI。若已通过 DMG 手动安装，先退出应用并移走原有的 `ScreenHiDPI.app`，再由 Homebrew 接管。两种方式使用相同的安装包，首次打开时的 macOS 安全检查也相同。
 
@@ -23,13 +24,13 @@ brew install --cask michaelsongdev/screenhidpi/screenhidpi
 
 ```sh
 brew update
-brew upgrade --cask michaelsongdev/screenhidpi/screenhidpi
+brew upgrade --cask michaelsongdev/tap/screenhidpi
 ```
 
 **卸载**　如曾添加自定义分辨率，请先按下文恢复型号配置。关闭「登录时启动」并退出应用，再运行
 
 ```sh
-brew uninstall --cask michaelsongdev/screenhidpi/screenhidpi
+brew uninstall --cask michaelsongdev/tap/screenhidpi
 ```
 
 ### 通过 DMG 安装与首次使用
@@ -106,6 +107,8 @@ python3 override.py restore aaaa:bbbb
 - 推送到 `main`、提交面向 `main` 的拉取请求，或在 Actions 页面手动运行工作流，都会编译、测试并打包通用 DMG。测试产物保留 3 天，普通构建不会创建 Release。
 - 维护者发布时，先更新 `Sources/Info.plist` 中的 `CFBundleShortVersionString` 和构建号 `CFBundleVersion`，合并到 `main`。在对应提交上创建并推送 `vX.Y.Z` 标签，版本必须与应用一致。
 - 标签构建通过后，工作流将 DMG 和 SHA-256 文件发布到 GitHub Releases，再更新本仓库的 Homebrew Cask 和中英文下载链接。只有发布任务拥有仓库内容写入权限，使用 GitHub 自动提供的令牌。
+- [独立 Tap 的同步任务](https://github.com/MichaelSongDev/homebrew-tap/actions/workflows/sync.yml) 每 30 分钟检查一次正式版，并验证 DMG、校验文件及 GitHub 记录的摘要。同步可能延迟，维护者可手动触发。无需跨仓库写入令牌。
+
 - 如果 Release 已成功发布而同步失败，可以重跑失败任务。工作流会取回已发布的文件并校验，不会替换已发布的安装包。若主分支保护规则禁止直接推送，需由维护者审核并合并相应更新。
 
 ## 从源码构建
