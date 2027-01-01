@@ -8,6 +8,32 @@
 
 ## 安装与使用
 
+### 通过 Homebrew 安装
+
+本项目直接提供 [Homebrew Cask](Casks/screenhidpi.rb)。首次安装时按顺序执行以下两条命令。第一条从本仓库添加软件源，第二条下载对应版本的 DMG 并校验 SHA-256。
+
+```sh
+brew tap michaelsongdev/screenhidpi https://github.com/MichaelSongDev/ScreenHiDPI.git
+brew install --cask michaelsongdev/screenhidpi/screenhidpi
+```
+
+安装后从「应用程序」打开 ScreenHiDPI。若已通过 DMG 手动安装，先退出应用并移走原有的 `ScreenHiDPI.app`，再由 Homebrew 接管。两种方式使用相同的安装包，首次打开时的 macOS 安全检查也相同。
+
+**更新**　退出 ScreenHiDPI 后运行
+
+```sh
+brew update
+brew upgrade --cask michaelsongdev/screenhidpi/screenhidpi
+```
+
+**卸载**　如曾添加自定义分辨率，请先按下文恢复型号配置。关闭「登录时启动」并退出应用，再运行
+
+```sh
+brew uninstall --cask michaelsongdev/screenhidpi/screenhidpi
+```
+
+### 通过 DMG 安装与首次使用
+
 1. 打开下载的 `.dmg`，把左侧的 **ScreenHiDPI** 拖到右侧的 **Applications（应用程序）** 文件夹。复制完成后推出磁盘映像。
 2. 从「应用程序」打开 ScreenHiDPI。点击菜单栏里的 **2×**，选择外接屏、分辨率和刷新率。应用常驻菜单栏，没有主窗口。
 3. 切换模式后，在 **15 秒内**点「保留并记住」。超时会尝试恢复原模式。带勾的条目代表当前模式，点击它可以直接记住。

@@ -16,6 +16,30 @@ The project does not modify color profiles, EDID, brightness, or monitor firmwar
 
 [Release notes and checksum](https://github.com/MichaelSongDev/ScreenHiDPI/releases/tag/v0.1.0) · Apple silicon and Intel · No compiler or Python required for the menu bar app.
 
+### Install with Homebrew
+
+This repository doubles as a [Homebrew tap](Casks/screenhidpi.rb). If you installed manually, quit the app and move the existing copy out of Applications before switching to Homebrew.
+
+```sh
+brew tap michaelsongdev/screenhidpi https://github.com/MichaelSongDev/ScreenHiDPI.git
+brew install --cask michaelsongdev/screenhidpi/screenhidpi
+```
+
+Open ScreenHiDPI from Applications. Both methods use the same DMG and macOS first-launch checks. To update, quit the app and run
+
+```sh
+brew update
+brew upgrade --cask michaelsongdev/screenhidpi/screenhidpi
+```
+
+Before uninstalling, undo any custom override as described below, disable launch at login and quit the app.
+
+```sh
+brew uninstall --cask michaelsongdev/screenhidpi/screenhidpi
+```
+
+### Install from the DMG and get started
+
 1. Open the DMG, drag **ScreenHiDPI** into **Applications**, then eject the disk image. Launch the installed copy.
 2. Open **2×** in the menu bar and choose a display and mode. The checkmark indicates the current mode. Choosing the current mode saves it immediately.
 3. After switching, select **Keep & remember** within 15 seconds or the app will try to restore the previous mode. If the screen stays blank, disconnect it and use System Settings → Displays.
