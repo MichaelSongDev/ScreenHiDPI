@@ -7,7 +7,7 @@ cask "screenhidpi" do
   desc "Menu bar utility for selecting HiDPI modes on external displays"
   homepage "https://github.com/MichaelSongDev/ScreenHiDPI"
 
-  depends_on macos: ">= :ventura"
+  depends_on macos: :ventura
 
   app "ScreenHiDPI.app"
 

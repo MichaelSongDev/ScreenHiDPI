@@ -134,6 +134,14 @@ Read-only enumeration and menu creation were checked on an Apple silicon Mac wit
 1080p external display. Mode changes, startup registration and privileged override installation
 in this general-purpose version still need testing on other hardware.
 
+## Automated builds and releases
+
+[GitHub Actions](https://github.com/MichaelSongDev/ScreenHiDPI/actions/workflows/release.yml) runs [the build workflow](.github/workflows/release.yml) for pushes and pull requests to `main`, manual runs and version tags. Tests and universal packaging run on macOS. Build artifacts expire after three days.
+
+To release, update `CFBundleShortVersionString` and increment `CFBundleVersion` in `Sources/Info.plist`. Merge to `main` and push the matching `vX.Y.Z` tag on that commit. Only tag pushes can publish. The publish job uses the repository token with contents write access to create the release, attach the DMG and checksum, and sync the Homebrew Cask and download links on `main`.
+
+If the release exists but synchronization failed, rerun the failed job. It checks the published files without overwriting them. Branch rules blocking direct pushes require a maintainer to merge the sync separately.
+
 ## Package the DMG
 
 On a Mac with the Apple command line tools and Python 3 installed, run these commands from the repository root.

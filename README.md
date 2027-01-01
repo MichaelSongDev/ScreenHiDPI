@@ -99,6 +99,15 @@ python3 override.py restore aaaa:bbbb
 
 在对应屏幕的菜单中点「停止自动恢复此模式」，取消「登录时启动」并退出。退出会保留当前显示模式，可在「系统设置 → 显示器」中切换回来。若遇到持续黑屏，请先断开外接屏。如果安装过自定义分辨率，请先按上文恢复，再从「应用程序」删除 ScreenHiDPI。
 
+## 自动构建与发布
+
+[查看 GitHub Actions](https://github.com/MichaelSongDev/ScreenHiDPI/actions/workflows/release.yml) · [查看工作流](.github/workflows/release.yml)
+
+- 推送到 `main`、提交面向 `main` 的拉取请求，或在 Actions 页面手动运行工作流，都会编译、测试并打包通用 DMG。测试产物保留 3 天，普通构建不会创建 Release。
+- 维护者发布时，先更新 `Sources/Info.plist` 中的 `CFBundleShortVersionString` 和构建号 `CFBundleVersion`，合并到 `main`。在对应提交上创建并推送 `vX.Y.Z` 标签，版本必须与应用一致。
+- 标签构建通过后，工作流将 DMG 和 SHA-256 文件发布到 GitHub Releases，再更新本仓库的 Homebrew Cask 和中英文下载链接。只有发布任务拥有仓库内容写入权限，使用 GitHub 自动提供的令牌。
+- 如果 Release 已成功发布而同步失败，可以重跑失败任务。工作流会取回已发布的文件并校验，不会替换已发布的安装包。若主分支保护规则禁止直接推送，需由维护者审核并合并相应更新。
+
 ## 从源码构建
 
 仅开发者需要这一步。安装 Apple 命令行开发工具后运行
