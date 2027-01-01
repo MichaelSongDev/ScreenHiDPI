@@ -12,9 +12,9 @@ the GPU, the cable or dock, and the display determine which modes work.
 An optional tool can request additional scaled modes. macOS may ignore them.
 The project does not modify color profiles, EDID, brightness, or monitor firmware.
 
-## [Download the universal DMG](https://github.com/MichaelSongDev/ScreenHiDPI/releases/download/v0.1.0/ScreenHiDPI-0.1.0-universal.dmg)
+## [Download the universal DMG](https://github.com/MichaelSongDev/ScreenHiDPI/releases/download/v0.1.1/ScreenHiDPI-0.1.1-universal.dmg)
 
-[Release notes and checksum](https://github.com/MichaelSongDev/ScreenHiDPI/releases/tag/v0.1.0) · Apple silicon and Intel · No compiler or Python required for the menu bar app.
+[Release notes and checksum](https://github.com/MichaelSongDev/ScreenHiDPI/releases/tag/v0.1.1) · Apple silicon and Intel · No compiler or Python required for the menu bar app.
 
 ### Install with Homebrew
 

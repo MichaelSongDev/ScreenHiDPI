@@ -1,6 +1,6 @@
 cask "screenhidpi" do
-  version "0.1.0"
-  sha256 "93fc91647cd0c267ca2dc2e8b0358eac1177429b8fcd345ba778765c894d6c7a"
+  version "0.1.1"
+  sha256 "2bdc2dcfdcbc008914d79db25cd57a20111b07234eefa5fb4c9b72dc24105ba3"
 
   url "https://github.com/MichaelSongDev/ScreenHiDPI/releases/download/v#{version}/ScreenHiDPI-#{version}-universal.dmg"
   name "ScreenHiDPI"

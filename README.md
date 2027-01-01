@@ -2,7 +2,7 @@
 
 在 Mac 菜单栏为外接显示器选择 **2× HiDPI** 分辨率和刷新率。确认一次后，应用会记住每块屏幕的选择，在登录、唤醒或重新连接时尝试恢复。
 
-**[下载 ScreenHiDPI v0.1.0 通用安装包（DMG）](https://github.com/MichaelSongDev/ScreenHiDPI/releases/download/v0.1.0/ScreenHiDPI-0.1.0-universal.dmg)**　·　[发布记录与校验文件](https://github.com/MichaelSongDev/ScreenHiDPI/releases/latest)　·　[English](README.en.md)
+**[下载 ScreenHiDPI v0.1.1 通用安装包（DMG）](https://github.com/MichaelSongDev/ScreenHiDPI/releases/download/v0.1.1/ScreenHiDPI-0.1.1-universal.dmg)**　·　[发布记录与校验文件](https://github.com/MichaelSongDev/ScreenHiDPI/releases/latest)　·　[English](README.en.md)
 
 适用于 macOS 13 及以上版本。Apple 芯片和 Intel Mac 共用一个安装包。使用菜单栏应用无需编译，也无需安装 Xcode 或 Python。
 
@@ -48,7 +48,7 @@ brew uninstall --cask michaelsongdev/screenhidpi/screenhidpi
 
 ```sh
 cd ~/Downloads
-shasum -a 256 -c ScreenHiDPI-0.1.0-universal.dmg.sha256
+shasum -a 256 -c ScreenHiDPI-0.1.1-universal.dmg.sha256
 ```
 
 结果为 `OK` 表示文件与发布的校验值一致。如不一致，请不要安装。
